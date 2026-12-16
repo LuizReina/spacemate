@@ -21,6 +21,18 @@ Os estados "concluído", "precisa de você" e "erro" tocam um som do sistema.
 - Ele registra [hooks](https://docs.claude.com/en/docs/claude-code/hooks) do tipo `http` em `~/.claude/settings.json`. O Claude Code faz POST do evento para esse endereço, sem nenhum script intermediário.
 - O PID do processo `claude` é descoberto pelo dono da conexão TCP. Com ele, o app remove a sessão quando o processo morre e, ao clicar no mascote, foca a janela que hospeda a sessão (terminal ou VS Code).
 
+## Stack
+
+Tudo .NET/Windows nativo, sem pacotes NuGet de terceiros.
+
+- **C# / .NET 10** (`net10.0-windows`) com **WPF**: janela transparente, sem borda e sempre no topo.
+- **Servidor HTTP local** (`HookServer.cs`): `TcpListener` em `127.0.0.1:47821`, JSON via `System.Text.Json`.
+- **Integração com o Claude Code** (`HooksInstaller.cs`): hooks do tipo `http` em `~/.claude/settings.json`.
+- **Estados** (`Session.cs`): máquina de estados que mapeia os eventos dos hooks.
+- **Desenho e animação** (`Astronaut.cs`): astronauta vetorial desenhado em código, sem imagens.
+- **Sons** (`Sounds.cs`): `System.Media` com os `.wav` padrão do Windows.
+- **Win32 via P/Invoke** (`ProcessTools.cs`): `iphlpapi.dll` (dono da conexão TCP → PID do `claude`), `kernel32.dll` (árvore de processos → terminal ou VS Code) e `user32.dll` + `System.Windows.Automation` (achar e focar a janela).
+
 ## Requisitos
 
 - Windows 10/11
