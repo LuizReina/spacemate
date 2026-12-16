@@ -10,14 +10,11 @@ public sealed class Astronaut : FrameworkElement
     // Drawing space is 100 x 120 units, scaled to the element size.
     const double W = 100, H = 132, Top = 12;
 
-    static readonly Color Ink = Color.FromRgb(0x2B, 0x2D, 0x42);
-    static readonly Brush InkBrush = Freeze(new SolidColorBrush(Ink));
-    static readonly Pen InkPen = Freeze(new Pen(InkBrush, 1.8) { LineJoin = PenLineJoin.Round, StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round });
-    static readonly Brush Suit = Freeze(new LinearGradientBrush(Color.FromRgb(0xFF, 0xFF, 0xFF), Color.FromRgb(0xD9, 0xDE, 0xE8), 90));
-    static readonly Brush Pack = Freeze(new SolidColorBrush(Color.FromRgb(0xB8, 0xBF, 0xCE)));
-    static readonly Brush Boot = Freeze(new SolidColorBrush(Color.FromRgb(0x4A, 0x4E, 0x69)));
-    static readonly Brush Glow = Freeze(new SolidColorBrush(Color.FromRgb(0xCF, 0xF6, 0xFF)));
-    static readonly Brush Orange = Freeze(new SolidColorBrush(Color.FromRgb(0xFF, 0x6B, 0x35)));
+    /// <summary>Skin override (used by the picker previews); null follows the active skin.</summary>
+    public Skin? Skin { get; set; }
+    /// <summary>State shown when there is no session bound (previews).</summary>
+    public MascotState PreviewState { get; set; } = MascotState.Sleeping;
+    Skin S => Skin ?? Skins.Current;
 
     public static Color ColorOf(MascotState s) => s switch
     {
@@ -51,7 +48,7 @@ public sealed class Astronaut : FrameworkElement
     protected override void OnRender(DrawingContext dc)
     {
         var session = DataContext as Session;
-        var state = session?.State ?? MascotState.Sleeping;
+        var state = session?.State ?? PreviewState;
         double t = Environment.TickCount64 / 1000.0 + _phase;
         double ts = session == null ? t : (DateTime.UtcNow - session.StateSince).TotalSeconds; // time in state
         var accent = ColorOf(state);
@@ -78,17 +75,17 @@ public sealed class Astronaut : FrameworkElement
         dc.PushTransform(new RotateTransform(tilt, 50, 70));
 
         // backpack, legs
-        dc.DrawRoundedRectangle(Pack, InkPen, new Rect(27, 57, 46, 30), 7, 7);
+        dc.DrawRoundedRectangle(S.Pack, S.InkPen, new Rect(27, 57, 46, 30), 7, 7);
         DrawLeg(dc, 37); DrawLeg(dc, 52);
 
         var handL = DrawArm(dc, 35, 63, armL);
         // body + chest panel
-        dc.DrawRoundedRectangle(Suit, InkPen, new Rect(32, 57, 36, 34), 11, 11);
-        dc.DrawRoundedRectangle(InkBrush, null, new Rect(41, 67, 18, 11), 2.5, 2.5);
+        dc.DrawRoundedRectangle(S.Suit, S.InkPen, new Rect(32, 57, 36, 34), 11, 11);
+        dc.DrawRoundedRectangle(S.Ink, null, new Rect(41, 67, 18, 11), 2.5, 2.5);
         double led = state is MascotState.Working or MascotState.NeedsYou ? 0.45 + 0.55 * Math.Abs(Math.Sin(t * 5)) : 1;
         dc.DrawEllipse(new SolidColorBrush(accent) { Opacity = led }, null, new Point(45.5, 72.5), 2.6, 2.6);
-        dc.DrawRectangle(Glow, null, new Rect(50, 70, 6, 1.6));
-        dc.DrawRectangle(Glow, null, new Rect(50, 73.4, 4, 1.6));
+        dc.DrawRectangle(S.Glow, null, new Rect(50, 70, 6, 1.6));
+        dc.DrawRectangle(S.Glow, null, new Rect(50, 73.4, 4, 1.6));
         var handR = DrawArm(dc, 65, 63, armR);
         if (state == MascotState.Working) DrawConsole(dc, t);
 
@@ -102,42 +99,43 @@ public sealed class Astronaut : FrameworkElement
         dc.Pop(); dc.Pop();
     }
 
-    static void DrawLeg(DrawingContext dc, double x)
+    void DrawLeg(DrawingContext dc, double x)
     {
-        dc.DrawRoundedRectangle(Suit, InkPen, new Rect(x, 86, 11, 16), 4, 4);
-        dc.DrawRoundedRectangle(Boot, InkPen, new Rect(x - 1, 98, 13, 6), 3, 3);
+        dc.DrawRoundedRectangle(S.Suit, S.InkPen, new Rect(x, 86, 11, 16), 4, 4);
+        dc.DrawRoundedRectangle(S.Boot, S.InkPen, new Rect(x - 1, 98, 13, 6), 3, 3);
     }
 
     /// <summary>Arm hanging from the shoulder rotated by angle (deg, clockwise from straight down). Returns hand position.</summary>
-    static Point DrawArm(DrawingContext dc, double sx, double sy, double angle)
+    Point DrawArm(DrawingContext dc, double sx, double sy, double angle)
     {
         dc.PushTransform(new RotateTransform(angle, sx, sy));
-        dc.DrawRoundedRectangle(Suit, InkPen, new Rect(sx - 4.5, sy - 3, 9, 22), 4.5, 4.5);
-        dc.DrawEllipse(Boot, InkPen, new Point(sx, sy + 20), 4.6, 4.6);
+        dc.DrawRoundedRectangle(S.Suit, S.InkPen, new Rect(sx - 4.5, sy - 3, 9, 22), 4.5, 4.5);
+        dc.DrawEllipse(S.Boot, S.InkPen, new Point(sx, sy + 20), 4.6, 4.6);
         dc.Pop();
         double a = angle * Math.PI / 180;
         return new Point(sx - Math.Sin(a) * 20, sy + Math.Cos(a) * 20);
     }
 
-    static void DrawHelmet(DrawingContext dc, MascotState state, double t, Color accent)
+    void DrawHelmet(DrawingContext dc, MascotState state, double t, Color accent)
     {
         // antenna
-        dc.DrawLine(InkPen, new Point(50, 15), new Point(50, 6));
+        dc.DrawLine(S.InkPen, new Point(50, 15), new Point(50, 6));
         double blink = state is MascotState.NeedsYou or MascotState.Error ? (Math.Sin(t * 8) > 0 ? 1 : 0.25) : 1;
-        dc.DrawEllipse(new SolidColorBrush(accent) { Opacity = blink }, InkPen, new Point(50, 5), 3.2, 3.2);
+        dc.DrawEllipse(new SolidColorBrush(accent) { Opacity = blink }, S.InkPen, new Point(50, 5), 3.2, 3.2);
 
-        dc.DrawEllipse(Suit, InkPen, new Point(50, 37), 24, 23);
+        if (S.Accessory == Accessory.CatEars) DrawCatEars(dc);
+        dc.DrawEllipse(S.Suit, S.InkPen, new Point(50, 37), 24, 23);
 
-        var visorTop = state == MascotState.Error ? Color.FromRgb(0x6B, 0x1A, 0x2A) : Color.FromRgb(0x1B, 0x2A, 0x4A);
-        var visor = new LinearGradientBrush(visorTop, Color.FromRgb(0x3A, 0x50, 0x6B), 90);
-        dc.DrawRoundedRectangle(visor, InkPen, new Rect(31, 26, 38, 25), 12, 12);
+        var visorTop = state == MascotState.Error ? Color.FromRgb(0x6B, 0x1A, 0x2A) : S.VisorTop;
+        var visor = new LinearGradientBrush(visorTop, S.VisorBottom, 90);
+        dc.DrawRoundedRectangle(visor, S.InkPen, new Rect(31, 26, 38, 25), 12, 12);
         dc.DrawLine(new Pen(new SolidColorBrush(Color.FromArgb(150, 255, 255, 255)), 2) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round },
             new Point(36, 31), new Point(42, 29));
 
         // eyes
         double ey = state == MascotState.Thinking ? 35 : 39;
         double ex = state == MascotState.Thinking ? 2 : 0;
-        var eyePen = new Pen(Glow, 2) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
+        var eyePen = new Pen(S.Glow, 2) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
         bool blinking = (t % 4.2) < 0.13;
         foreach (var x in new[] { 43.0 + ex, 57.0 + ex })
         {
@@ -153,25 +151,76 @@ public sealed class Astronaut : FrameworkElement
                     dc.DrawLine(eyePen, new Point(x + 2.5, ey - 2.5), new Point(x - 2.5, ey + 2.5)); break;
                 default:
                     if (blinking) dc.DrawLine(eyePen, new Point(x - 2.5, ey), new Point(x + 2.5, ey));
-                    else dc.DrawEllipse(Glow, null, new Point(x, ey), state == MascotState.NeedsYou ? 3.4 : 2.6, state == MascotState.NeedsYou ? 4.2 : 3.4);
+                    else dc.DrawEllipse(S.Glow, null, new Point(x, ey), state == MascotState.NeedsYou ? 3.4 : 2.6, state == MascotState.NeedsYou ? 4.2 : 3.4);
                     break;
             }
         }
+
+        if (S.Accessory == Accessory.Crown) DrawCrown(dc);
+        if (S.Accessory == Accessory.Headphones) DrawHeadphones(dc);
     }
 
-    static void DrawConsole(DrawingContext dc, double t)
+    void DrawCatEars(DrawingContext dc)
+    {
+        foreach (var m in new[] { 1.0, -1.0 }) // left ear, then mirrored right ear
+        {
+            dc.PushTransform(new ScaleTransform(m, 1, 50, 0));
+            dc.DrawGeometry(S.Suit, S.InkPen, Poly(new(29, 27), new(31, 7), new(45, 17)));
+            dc.DrawGeometry(S.Flag, null, Poly(new(32.5, 22), new(33.5, 12), new(41, 18)));
+            dc.Pop();
+        }
+    }
+
+    void DrawCrown(DrawingContext dc)
+    {
+        var gold = S.Flag;
+        dc.DrawGeometry(gold, S.InkPen, Poly(new(37, 17), new(36, 6), new(42, 11), new(50, 4), new(58, 11), new(64, 6), new(63, 17)));
+        dc.DrawEllipse(Brushes.White, null, new Point(42, 14), 1.4, 1.4);
+        dc.DrawEllipse(Brushes.White, null, new Point(58, 14), 1.4, 1.4);
+    }
+
+    void DrawHeadphones(DrawingContext dc)
+    {
+        var band = new StreamGeometry();
+        using (var c = band.Open())
+        {
+            c.BeginFigure(new Point(26, 36), false, false);
+            c.ArcTo(new Point(74, 36), new Size(25, 25), 0, false, SweepDirection.Clockwise, true, false);
+        }
+        dc.DrawGeometry(null, new Pen(S.Ink, 4) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round }, band);
+        dc.DrawGeometry(null, new Pen(S.Flag, 2), band);
+        foreach (var x in new[] { 25.0, 75.0 })
+        {
+            dc.DrawRoundedRectangle(S.Flag, S.InkPen, new Rect(x - 5, 30, 10, 16), 4, 4);
+            dc.DrawRoundedRectangle(S.Ink, null, new Rect(x - 2, 33, 4, 10), 2, 2);
+        }
+    }
+
+    static StreamGeometry Poly(params Point[] pts)
+    {
+        var g = new StreamGeometry();
+        using (var c = g.Open())
+        {
+            c.BeginFigure(pts[0], true, true);
+            c.PolyLineTo(pts[1..], true, true);
+        }
+        g.Freeze();
+        return g;
+    }
+
+    void DrawConsole(DrawingContext dc, double t)
     {
         // floating keyboard/console in front of the body
-        dc.DrawRoundedRectangle(InkBrush, InkPen, new Rect(24, 80, 52, 10), 3, 3);
+        dc.DrawRoundedRectangle(S.Ink, S.InkPen, new Rect(24, 80, 52, 10), 3, 3);
         var screen = new SolidColorBrush(ColorOf(MascotState.Working)) { Opacity = 0.5 + 0.5 * Math.Abs(Math.Sin(t * 3)) };
         for (int i = 0; i < 4; i++)
             dc.DrawRectangle(screen, null, new Rect(29 + i * 11, 83.5, 8, 3));
     }
 
-    static void DrawFlag(DrawingContext dc, Point hand, double t)
+    void DrawFlag(DrawingContext dc, Point hand, double t)
     {
         var top = new Point(hand.X, hand.Y - 40);
-        dc.DrawLine(new Pen(InkBrush, 1.6), new Point(hand.X, hand.Y + 4), top);
+        dc.DrawLine(new Pen(S.Ink, 1.6), new Point(hand.X, hand.Y + 4), top);
         double wave = Math.Sin(t * 5) * 2;
         dc.PushTransform(new ScaleTransform(1.35, 1.35, top.X, top.Y));
         var g = new StreamGeometry();
@@ -182,7 +231,7 @@ public sealed class Astronaut : FrameworkElement
             c.LineTo(new Point(top.X - 20, top.Y + 13 + wave), true, false);
             c.BezierTo(new Point(top.X - 13, top.Y + 16 - wave), new Point(top.X - 7, top.Y + 10 + wave), new Point(top.X, top.Y + 13), true, false);
         }
-        dc.DrawGeometry(Orange, InkPen, g);
+        dc.DrawGeometry(S.Flag, S.InkPen, g);
         // tiny needle-tower silhouette on the flag
         double cx = top.X - 10, cy = top.Y + 6.5 + wave * 0.5;
         dc.DrawLine(new Pen(Brushes.White, 1.2), new Point(cx, cy - 4), new Point(cx, cy + 5));
@@ -198,7 +247,7 @@ public sealed class Astronaut : FrameworkElement
                 for (int i = 0; i < 3; i++)
                 {
                     double p = (t * 0.35 + i / 3.0) % 1;
-                    var z = Text("z", 8 + p * 6, InkBrush);
+                    var z = Text("z", 8 + p * 6, S.Ink);
                     dc.PushOpacity(Math.Max(0, 1 - p));
                     dc.DrawText(z, new Point(74 + p * 10, 22 - p * 22));
                     dc.Pop();
@@ -206,9 +255,9 @@ public sealed class Astronaut : FrameworkElement
                 break;
 
             case MascotState.Thinking:
-                dc.DrawEllipse(Brushes.White, InkPen, new Point(71, 17), 1.8, 1.8);
-                dc.DrawEllipse(Brushes.White, InkPen, new Point(76, 11), 2.6, 2.6);
-                dc.DrawRoundedRectangle(Brushes.White, InkPen, new Rect(74, 0, 24, 11), 5.5, 5.5);
+                dc.DrawEllipse(Brushes.White, S.InkPen, new Point(71, 17), 1.8, 1.8);
+                dc.DrawEllipse(Brushes.White, S.InkPen, new Point(76, 11), 2.6, 2.6);
+                dc.DrawRoundedRectangle(Brushes.White, S.InkPen, new Rect(74, 0, 24, 11), 5.5, 5.5);
                 for (int i = 0; i < 3; i++)
                 {
                     double on = ((int)(t * 3) % 4) > i ? 1 : 0.25;
@@ -259,5 +308,4 @@ public sealed class Astronaut : FrameworkElement
             new Typeface(new FontFamily("Segoe UI"), FontStyles.Normal, weight ?? FontWeights.Bold, FontStretches.Normal),
             size, b, VisualTreeHelper.GetDpi(this).PixelsPerDip);
 
-    static T Freeze<T>(T f) where T : Freezable { f.Freeze(); return f; }
 }

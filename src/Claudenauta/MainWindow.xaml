@@ -8,6 +8,8 @@
         SizeToContent="WidthAndHeight">
     <Window.ContextMenu>
         <ContextMenu>
+            <MenuItem Header="Skins..." Click="Skins_Click"/>
+            <Separator/>
             <MenuItem Header="Instalar hooks no Claude Code" Click="InstallHooks_Click"/>
             <MenuItem Header="Remover hooks do Claude Code" Click="UninstallHooks_Click"/>
             <Separator/>
@@ -69,5 +71,23 @@
                 </DataTemplate>
             </ItemsControl.ItemTemplate>
         </ItemsControl>
+
+        <!-- settings gear: shows while the pointer is over the mascots -->
+        <Border x:Name="Gear" Width="24" Height="24" CornerRadius="12" Margin="4"
+                HorizontalAlignment="Left" VerticalAlignment="Top" Background="#CC1B2A4A"
+                Cursor="Hand" ToolTip="Skins" PreviewMouseLeftButtonDown="Gear_MouseDown">
+            <Border.Style>
+                <Style TargetType="Border">
+                    <Setter Property="Visibility" Value="Hidden"/>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=Window}}" Value="True">
+                            <Setter Property="Visibility" Value="Visible"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
+            <TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="14" Foreground="White"
+                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        </Border>
     </Grid>
 </Window>

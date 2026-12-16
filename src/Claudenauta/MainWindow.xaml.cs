@@ -50,6 +50,14 @@ public partial class MainWindow : Window
         if (((FrameworkElement)sender).DataContext is Session s) _sessions.Remove(s);
     }
 
+    void Gear_MouseDown(object sender, MouseButtonEventArgs e)
+    {
+        e.Handled = true; // don't start a window drag
+        SkinPicker.Open(this);
+    }
+
+    void Skins_Click(object sender, RoutedEventArgs e) => SkinPicker.Open(this);
+
     void InstallHooks_Click(object sender, RoutedEventArgs e) =>
         MessageBox.Show($"Hooks instalados em:\n{HooksInstaller.Install(App.Port)}\n\n(backup salvo ao lado)", "Claudenauta");
 
