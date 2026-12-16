@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.IO;
 using System.Runtime.InteropServices;
 
 namespace Claudenauta;
@@ -86,14 +87,67 @@ static class ProcessTools
     [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr h, int cmd);
     [DllImport("user32.dll")] static extern bool IsIconic(IntPtr h);
 
-    /// <summary>Brings the session's host to the front: VS Code via `code &lt;cwd&gt;`, otherwise the nearest ancestor window.</summary>
+    [DllImport("user32.dll")] static extern bool EnumWindows(EnumWindowsProc cb, IntPtr l);
+    [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowTextW(IntPtr h, System.Text.StringBuilder s, int n);
+    [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+    delegate bool EnumWindowsProc(IntPtr h, IntPtr l);
+
+    static void Activate(IntPtr h)
+    {
+        if (IsIconic(h)) ShowWindow(h, 9 /* SW_RESTORE */);
+        SetForegroundWindow(h);
+    }
+
+    /// <summary>
+    /// Names a VS Code window title may show for <paramref name="cwd"/>, best first: the folder itself, then,
+    /// walking up, each folder's name, its same-named workspace, then its other .code-workspace files.
+    /// </summary>
+    static List<string> VsCodeNames(string cwd)
+    {
+        var names = new List<string>();
+        for (var d = new DirectoryInfo(cwd.TrimEnd('\\', '/')); d != null; d = d.Parent)
+        {
+            if (d.Parent == null) break;
+            names.Add(d.Name);
+            names.Add(d.Name + " (Workspace)");
+            try { names.AddRange(d.GetFiles("*.code-workspace").Select(f => Path.GetFileNameWithoutExtension(f.Name) + " (Workspace)")); } catch { }
+        }
+        return names.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+    }
+
+    /// <summary>Visible VS Code window already showing the project at <paramref name="cwd"/>, if any.</summary>
+    static IntPtr FindVsCodeWindow(string cwd)
+    {
+        var codePids = Process.GetProcessesByName("Code").Select(p => { using (p) return p.Id; }).ToHashSet();
+        var windows = new List<(IntPtr H, string[] Parts)>();
+        EnumWindows((h, _) =>
+        {
+            if (!IsWindowVisible(h) || GetWindowThreadProcessId(h, out uint pid) == 0 || !codePids.Contains((int)pid)) return true;
+            var sb = new System.Text.StringBuilder(512);
+            GetWindowTextW(h, sb, sb.Capacity);
+            // Default title: "[file - ]<folder | name (Workspace)> - Visual Studio Code"
+            if (sb.Length > 0) windows.Add((h, sb.ToString().Split(" - ")));
+            return true;
+        }, IntPtr.Zero);
+
+        foreach (var name in VsCodeNames(cwd))
+            foreach (var w in windows)
+                if (w.Parts.Any(p => p.Equals(name, StringComparison.OrdinalIgnoreCase))) return w.H;
+        return IntPtr.Zero;
+    }
+
+    /// <summary>Brings the session's host to the front: the VS Code window already showing the project (else `code &lt;cwd&gt;`), otherwise the nearest ancestor window.</summary>
     public static void Focus(Session s)
     {
         var chain = s.Pid is int pid ? Ancestry(pid) : [];
         bool vscode = chain.Any(c => c.Name.Equals("Code.exe", StringComparison.OrdinalIgnoreCase));
         if (vscode || chain.Count == 0)
         {
-            if (s.Cwd.Length > 0)
+            if (s.Cwd.Length == 0) return;
+            var w = FindVsCodeWindow(s.Cwd);
+            if (w != IntPtr.Zero) Activate(w);
+            else
                 Process.Start(new ProcessStartInfo("cmd.exe", $"/c code \"{s.Cwd}\"") { CreateNoWindow = true, UseShellExecute = false });
             return;
         }
@@ -104,8 +158,7 @@ static class ProcessTools
                 using var proc = Process.GetProcessById(p);
                 var h = proc.MainWindowHandle;
                 if (h == IntPtr.Zero) continue;
-                if (IsIconic(h)) ShowWindow(h, 9 /* SW_RESTORE */);
-                SetForegroundWindow(h);
+                Activate(h);
                 return;
             }
             catch { }
