@@ -1,0 +1,73 @@
+﻿<Window x:Class="Claudenauta.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Claudenauta"
+        Title="Claudenauta"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        Topmost="True" ShowInTaskbar="False" ResizeMode="NoResize"
+        SizeToContent="WidthAndHeight">
+    <Window.ContextMenu>
+        <ContextMenu>
+            <MenuItem Header="Instalar hooks no Claude Code" Click="InstallHooks_Click"/>
+            <MenuItem Header="Remover hooks do Claude Code" Click="UninstallHooks_Click"/>
+            <Separator/>
+            <MenuItem Header="Sair" Click="Exit_Click"/>
+        </ContextMenu>
+    </Window.ContextMenu>
+
+    <Window.Resources>
+        <Style x:Key="Label" TargetType="Border">
+            <Setter Property="Background" Value="#CC1B2A4A"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="7,2"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <!-- placeholder when there are no sessions -->
+        <StackPanel x:Name="Empty" Margin="4">
+            <local:Astronaut/>
+            <Border Style="{StaticResource Label}">
+                <TextBlock Text="Claudenauta" Foreground="White" FontSize="14" FontWeight="SemiBold"/>
+            </Border>
+        </StackPanel>
+
+        <ItemsControl x:Name="List">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal"/>
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <StackPanel Margin="4" ToolTip="{Binding Tooltip}" Cursor="Hand"
+                                PreviewMouseLeftButtonDown="Mascot_MouseDown">
+                        <StackPanel.ContextMenu>
+                            <ContextMenu>
+                                <MenuItem Header="Abrir sessão" Click="Focus_Click"/>
+                                <MenuItem Header="Dispensar" Click="Dismiss_Click"/>
+                            </ContextMenu>
+                        </StackPanel.ContextMenu>
+                        <local:Astronaut/>
+                        <Border Style="{StaticResource Label}" MaxWidth="160">
+                            <StackPanel>
+                                <TextBlock Text="{Binding Project}" Foreground="White" FontSize="14" FontWeight="SemiBold"
+                                           TextTrimming="CharacterEllipsis" HorizontalAlignment="Center"/>
+                                <TextBlock x:Name="StateText" Text="{Binding StateLabel}" FontSize="12" HorizontalAlignment="Center"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                    <DataTemplate.Triggers>
+                        <DataTrigger Binding="{Binding State}" Value="Sleeping"><Setter TargetName="StateText" Property="Foreground" Value="#B8C0CF"/></DataTrigger>
+                        <DataTrigger Binding="{Binding State}" Value="Thinking"><Setter TargetName="StateText" Property="Foreground" Value="#C9A2F2"/></DataTrigger>
+                        <DataTrigger Binding="{Binding State}" Value="Working"><Setter TargetName="StateText" Property="Foreground" Value="#5FD6FF"/></DataTrigger>
+                        <DataTrigger Binding="{Binding State}" Value="NeedsYou"><Setter TargetName="StateText" Property="Foreground" Value="#FFAA40"/></DataTrigger>
+                        <DataTrigger Binding="{Binding State}" Value="Done"><Setter TargetName="StateText" Property="Foreground" Value="#5BE39B"/></DataTrigger>
+                        <DataTrigger Binding="{Binding State}" Value="Error"><Setter TargetName="StateText" Property="Foreground" Value="#FF6B7D"/></DataTrigger>
+                    </DataTemplate.Triggers>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </Grid>
+</Window>
