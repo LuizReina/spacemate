@@ -2,7 +2,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
 
-namespace Claudenauta;
+namespace SpaceMate;
 
 static class ProcessTools
 {

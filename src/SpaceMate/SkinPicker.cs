@@ -4,7 +4,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 
-namespace Claudenauta;
+namespace SpaceMate;
 
 /// <summary>Grid of animated skin previews; clicking one applies it to every mascot right away.</summary>
 public sealed class SkinPicker : Window

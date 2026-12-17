@@ -2,9 +2,9 @@ using System.IO;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
-namespace Claudenauta;
+namespace SpaceMate;
 
-/// <summary>Adds/removes Claudenauta's `http` hooks in ~/.claude/settings.json, keeping every other hook.</summary>
+/// <summary>Adds/removes SpaceMate's `http` hooks in ~/.claude/settings.json, keeping every other hook.</summary>
 static class HooksInstaller
 {
     static readonly string[] Events =
@@ -24,7 +24,7 @@ static class HooksInstaller
     {
         var path = SettingsPath;
         var root = File.Exists(path) ? JsonNode.Parse(File.ReadAllText(path))!.AsObject() : new JsonObject();
-        if (File.Exists(path)) File.Copy(path, $"{path}.bak-claudenauta-{DateTime.Now:yyyyMMdd-HHmmss}");
+        if (File.Exists(path)) File.Copy(path, $"{path}.bak-spacemate-{DateTime.Now:yyyyMMdd-HHmmss}");
 
         var hooks = root["hooks"] as JsonObject ?? new JsonObject();
         root["hooks"] = hooks;

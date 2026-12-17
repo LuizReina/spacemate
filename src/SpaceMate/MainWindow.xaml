@@ -1,8 +1,8 @@
-﻿<Window x:Class="Claudenauta.MainWindow"
+﻿<Window x:Class="SpaceMate.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:local="clr-namespace:Claudenauta"
-        Title="Claudenauta"
+        xmlns:local="clr-namespace:SpaceMate"
+        Title="SpaceMate"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         Topmost="True" ShowInTaskbar="False" ResizeMode="NoResize"
         SizeToContent="WidthAndHeight">
@@ -31,7 +31,7 @@
         <StackPanel x:Name="Empty" Margin="4">
             <local:Astronaut/>
             <Border Style="{StaticResource Label}">
-                <TextBlock Text="Claudenauta" Foreground="White" FontSize="14" FontWeight="SemiBold"/>
+                <TextBlock Text="SpaceMate" Foreground="White" FontSize="14" FontWeight="SemiBold"/>
             </Border>
         </StackPanel>
 
@@ -72,20 +72,10 @@
             </ItemsControl.ItemTemplate>
         </ItemsControl>
 
-        <!-- settings gear: shows while the pointer is over the mascots -->
+        <!-- settings gear -->
         <Border x:Name="Gear" Width="24" Height="24" CornerRadius="12" Margin="4"
                 HorizontalAlignment="Left" VerticalAlignment="Top" Background="#CC1B2A4A"
                 Cursor="Hand" ToolTip="Skins" PreviewMouseLeftButtonDown="Gear_MouseDown">
-            <Border.Style>
-                <Style TargetType="Border">
-                    <Setter Property="Visibility" Value="Hidden"/>
-                    <Style.Triggers>
-                        <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=Window}}" Value="True">
-                            <Setter Property="Visibility" Value="Visible"/>
-                        </DataTrigger>
-                    </Style.Triggers>
-                </Style>
-            </Border.Style>
             <TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="14" Foreground="White"
                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
         </Border>

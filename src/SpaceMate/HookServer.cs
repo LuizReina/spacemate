@@ -4,7 +4,7 @@ using System.Net.Sockets;
 using System.Text;
 using System.Text.Json.Nodes;
 
-namespace Claudenauta;
+namespace SpaceMate;
 
 /// <summary>
 /// Minimal HTTP/1.1 server on 127.0.0.1 that receives Claude Code `http` hooks.

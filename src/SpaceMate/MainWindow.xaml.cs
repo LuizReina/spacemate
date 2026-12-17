@@ -2,7 +2,7 @@
 using System.Windows;
 using System.Windows.Input;
 
-namespace Claudenauta;
+namespace SpaceMate;
 
 public partial class MainWindow : Window
 {
@@ -59,10 +59,10 @@ public partial class MainWindow : Window
     void Skins_Click(object sender, RoutedEventArgs e) => SkinPicker.Open(this);
 
     void InstallHooks_Click(object sender, RoutedEventArgs e) =>
-        MessageBox.Show($"Hooks instalados em:\n{HooksInstaller.Install(App.Port)}\n\n(backup salvo ao lado)", "Claudenauta");
+        MessageBox.Show($"Hooks instalados em:\n{HooksInstaller.Install(App.Port)}\n\n(backup salvo ao lado)", "SpaceMate");
 
     void UninstallHooks_Click(object sender, RoutedEventArgs e) =>
-        MessageBox.Show($"Hooks removidos de:\n{HooksInstaller.Uninstall(App.Port)}", "Claudenauta");
+        MessageBox.Show($"Hooks removidos de:\n{HooksInstaller.Uninstall(App.Port)}", "SpaceMate");
 
     void Exit_Click(object sender, RoutedEventArgs e) => Close();
 }

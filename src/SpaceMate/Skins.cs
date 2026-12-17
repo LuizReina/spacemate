@@ -2,7 +2,7 @@ using System.IO;
 using System.Text.Json.Nodes;
 using System.Windows.Media;
 
-namespace Claudenauta;
+namespace SpaceMate;
 
 public enum Accessory { None, CatEars, Crown, Headphones }
 
@@ -53,7 +53,7 @@ public static class Skins
     ];
 
     static readonly string SettingsFile = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Claudenauta", "settings.json");
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SpaceMate", "settings.json");
 
     static Skin _current = Load();
 

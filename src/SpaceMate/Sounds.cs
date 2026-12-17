@@ -1,7 +1,7 @@
 using System.IO;
 using System.Media;
 
-namespace Claudenauta;
+namespace SpaceMate;
 
 /// <summary>Plays a Windows system sound when a session enters an attention state.</summary>
 static class Sounds

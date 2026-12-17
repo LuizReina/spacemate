@@ -5,7 +5,7 @@ using System.Text.Json.Nodes;
 using System.Windows;
 using System.Windows.Threading;
 
-namespace Claudenauta;
+namespace SpaceMate;
 
 public partial class App : Application
 {
@@ -14,13 +14,13 @@ public partial class App : Application
 
     [System.Runtime.InteropServices.DllImport("kernel32.dll")] static extern bool AttachConsole(int pid);
 
-    static readonly string DataDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Claudenauta");
+    static readonly string DataDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SpaceMate");
 
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
 
-        // CLI: Claudenauta.exe --install-hooks | --uninstall-hooks
+        // CLI: SpaceMate.exe --install-hooks | --uninstall-hooks
         if (e.Args.Length > 0) AttachConsole(-1);
         if (e.Args.Contains("--install-hooks")) { Console.WriteLine(HooksInstaller.Install(Port)); Shutdown(); return; }
         if (e.Args.Contains("--uninstall-hooks")) { Console.WriteLine(HooksInstaller.Uninstall(Port)); Shutdown(); return; }
@@ -28,7 +28,7 @@ public partial class App : Application
         try { new HookServer(Port, (ev, pid) => Dispatcher.BeginInvoke(() => OnHook(ev, pid))).Start(); }
         catch (SocketException)
         {
-            MessageBox.Show($"A porta {Port} já está em uso — o Claudenauta provavelmente já está aberto.", "Claudenauta");
+            MessageBox.Show($"A porta {Port} já está em uso — o SpaceMate provavelmente já está aberto.", "SpaceMate");
             Shutdown(); return;
         }
 

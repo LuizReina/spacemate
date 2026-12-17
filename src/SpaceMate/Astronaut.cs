@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Media;
 
-namespace Claudenauta;
+namespace SpaceMate;
 
 /// <summary>Vector astronaut drawn each frame; pose and effects depend on the bound Session's state.</summary>
 public sealed class Astronaut : FrameworkElement

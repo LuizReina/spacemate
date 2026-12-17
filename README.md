@@ -1,4 +1,4 @@
-# Claudenauta
+# SpaceMate
 
 Um mascote de desktop para Windows que mostra, em tempo real, o estado de cada sessão do [Claude Code](https://claude.com/claude-code). Cada sessão aberta ganha um astronauta animado num canto da tela, sempre visível por cima das outras janelas.
 
@@ -17,7 +17,7 @@ Os estados "concluído", "precisa de você" e "erro" tocam um som do sistema.
 
 ## Como funciona
 
-- O Claudenauta sobe um servidor HTTP mínimo em `127.0.0.1:47821`.
+- O SpaceMate sobe um servidor HTTP mínimo em `127.0.0.1:47821`.
 - Ele registra [hooks](https://docs.claude.com/en/docs/claude-code/hooks) do tipo `http` em `~/.claude/settings.json`. O Claude Code faz POST do evento para esse endereço, sem nenhum script intermediário.
 - O PID do processo `claude` é descoberto pelo dono da conexão TCP. Com ele, o app remove a sessão quando o processo morre e, ao clicar no mascote, foca a janela que hospeda a sessão (terminal ou VS Code).
 
@@ -43,13 +43,13 @@ Tudo .NET/Windows nativo, sem pacotes NuGet de terceiros.
 
 ```powershell
 # compilar e rodar
-dotnet run --project src/Claudenauta
+dotnet run --project src/SpaceMate
 
 # instalar os hooks no ~/.claude/settings.json (faz backup antes)
-dotnet run --project src/Claudenauta -- --install-hooks
+dotnet run --project src/SpaceMate -- --install-hooks
 
 # remover os hooks
-dotnet run --project src/Claudenauta -- --uninstall-hooks
+dotnet run --project src/SpaceMate -- --uninstall-hooks
 ```
 
 Os hooks também podem ser instalados ou removidos pelo menu de clique direito no mascote. A instalação preserva todos os outros hooks do seu `settings.json`.
@@ -57,7 +57,7 @@ Os hooks também podem ser instalados ou removidos pelo menu de clique direito n
 Para ter o app sempre disponível, publique-o e coloque um atalho em `shell:startup`:
 
 ```powershell
-dotnet publish src/Claudenauta -c Release -o "$env:LOCALAPPDATA\Claudenauta\app"
+dotnet publish src/SpaceMate -c Release -o "$env:LOCALAPPDATA\SpaceMate\app"
 ```
 
 ## Interação
