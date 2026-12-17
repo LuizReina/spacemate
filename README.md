@@ -43,13 +43,13 @@ Tudo .NET/Windows nativo, sem pacotes NuGet de terceiros.
 
 ```powershell
 # compilar e rodar
-dotnet run --project src/SpaceMate
+dotnet run --project src/spacemate
 
 # instalar os hooks no ~/.claude/settings.json (faz backup antes)
-dotnet run --project src/SpaceMate -- --install-hooks
+dotnet run --project src/spacemate -- --install-hooks
 
 # remover os hooks
-dotnet run --project src/SpaceMate -- --uninstall-hooks
+dotnet run --project src/spacemate -- --uninstall-hooks
 ```
 
 Os hooks também podem ser instalados ou removidos pelo menu de clique direito no mascote. A instalação preserva todos os outros hooks do seu `settings.json`.
@@ -57,7 +57,7 @@ Os hooks também podem ser instalados ou removidos pelo menu de clique direito n
 Para ter o app sempre disponível, publique-o e coloque um atalho em `shell:startup`:
 
 ```powershell
-dotnet publish src/SpaceMate -c Release -o "$env:LOCALAPPDATA\SpaceMate\app"
+dotnet publish src/spacemate -c Release -o "$env:LOCALAPPDATA\SpaceMate\app"
 ```
 
 ## Interação
