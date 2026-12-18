@@ -33,8 +33,18 @@ public sealed class SkinPicker : Window
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
         Topmost = true;
 
-        var grid = new UniformGrid { Columns = 4, Margin = new Thickness(10) };
-        foreach (var skin in Skins.All)
+        var panel = new StackPanel { Margin = new Thickness(10) };
+        AddSection(panel, "Personagens", Skins.All.Where(s => s.Sprite != null));
+        AddSection(panel, "Astronauta clássico", Skins.All.Where(s => s.Sprite == null));
+        Content = panel;
+        Highlight();
+    }
+
+    void AddSection(Panel panel, string title, IEnumerable<Skin> skins)
+    {
+        panel.Children.Add(new TextBlock { Text = title, Foreground = Brushes.White, FontSize = 16, FontWeight = FontWeights.SemiBold, Margin = new Thickness(8, 6, 0, 2) });
+        var grid = new UniformGrid { Columns = 8 };
+        foreach (var skin in skins)
         {
             var card = new Border
             {
@@ -46,7 +56,8 @@ public sealed class SkinPicker : Window
                     {
                         new Astronaut { Skin = skin, PreviewState = MascotState.Done, Width = 96, Height = 127 },
                         new TextBlock { Text = skin.Name, Foreground = Brushes.White, FontSize = 13, FontWeight = FontWeights.SemiBold,
-                                        HorizontalAlignment = HorizontalAlignment.Center },
+                                        HorizontalAlignment = HorizontalAlignment.Center, TextAlignment = TextAlignment.Center,
+                                        TextWrapping = TextWrapping.Wrap, MaxWidth = 100 },
                     },
                 },
             };
@@ -54,8 +65,7 @@ public sealed class SkinPicker : Window
             _cards[skin] = card;
             grid.Children.Add(card);
         }
-        Content = grid;
-        Highlight();
+        panel.Children.Add(grid);
     }
 
     void Highlight()

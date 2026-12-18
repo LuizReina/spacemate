@@ -4,7 +4,7 @@ using System.Windows.Media;
 
 namespace SpaceMate;
 
-/// <summary>Vector astronaut drawn each frame; pose and effects depend on the bound Session's state.</summary>
+/// <summary>The mascot, drawn each frame: the active skin's pixel-art sprite or the vector astronaut. Pose and effects depend on the bound Session's state.</summary>
 public sealed class Astronaut : FrameworkElement
 {
     // Drawing space is 100 x 120 units, scaled to the element size.
@@ -29,10 +29,12 @@ public sealed class Astronaut : FrameworkElement
 
     readonly double _phase = Random.Shared.NextDouble() * 10;
     TimeSpan _lastFrame;
+    PixelFrame? _pixels;
 
     public Astronaut()
     {
         Width = 135; Height = 178;
+        RenderOptions.SetBitmapScalingMode(this, BitmapScalingMode.NearestNeighbor);
         Loaded += (_, _) => CompositionTarget.Rendering += OnFrame;
         Unloaded += (_, _) => CompositionTarget.Rendering -= OnFrame;
     }
@@ -51,6 +53,7 @@ public sealed class Astronaut : FrameworkElement
         var state = session?.State ?? PreviewState;
         double t = Environment.TickCount64 / 1000.0 + _phase;
         double ts = session == null ? t : (DateTime.UtcNow - session.StateSince).TotalSeconds; // time in state
+        if (S.Sprite is { } sprite) { DrawPixels(dc, sprite, state, t, ts); return; }
         var accent = ColorOf(state);
         var accentBrush = new SolidColorBrush(accent);
 
@@ -97,6 +100,18 @@ public sealed class Astronaut : FrameworkElement
 
         DrawOverlay(dc, state, t, ts, accentBrush);
         dc.Pop(); dc.Pop();
+    }
+
+    void DrawPixels(DrawingContext dc, PixelSprite sprite, MascotState state, double t, double ts)
+    {
+        // transparent hit area so the whole mascot is clickable
+        dc.DrawRectangle(Brushes.Transparent, null, new Rect(0, 0, ActualWidth, ActualHeight));
+        // whole device pixels per art pixel, so every one comes out the same size
+        double dpi = VisualTreeHelper.GetDpi(this).DpiScaleX;
+        double k = Math.Max(1, Math.Round(ActualWidth * dpi / PixelFrame.W)) / dpi;
+        double w = PixelFrame.W * k, h = PixelFrame.H * k;
+        dc.DrawImage((_pixels ??= new PixelFrame()).Render(sprite, state, t, ts),
+            new Rect(Math.Floor((ActualWidth - w) / 2 * dpi) / dpi, Math.Floor((ActualHeight - h) * dpi) / dpi, w, h));
     }
 
     void DrawLeg(DrawingContext dc, double x)

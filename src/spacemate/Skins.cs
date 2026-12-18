@@ -6,11 +6,13 @@ namespace SpaceMate;
 
 public enum Accessory { None, CatEars, Crown, Headphones }
 
-/// <summary>A mascot look: suit palette plus an optional accessory. State colors stay the same in every skin.</summary>
+/// <summary>A mascot look: a pixel-art character, or a suit palette (plus an optional accessory) for the vector astronaut. State colors stay the same in every skin.</summary>
 public sealed class Skin
 {
     public string Id { get; }
     public string Name { get; }
+    /// <summary>Pixel-art character; null means the vector astronaut painted with the palette below.</summary>
+    public PixelSprite? Sprite { get; }
     public Accessory Accessory { get; }
     public Brush Suit { get; }
     public Brush Pack { get; }
@@ -33,6 +35,9 @@ public sealed class Skin
         VisorTop = C(visorTop); VisorBottom = C(visorBottom);
     }
 
+    public Skin(string id, string name, PixelSprite sprite)
+        : this(id, name, "#FFFFFF", "#D9DEE8", "#B8BFCE", "#4A4E69", "#2B2D42", "#1B2A4A", "#3A506B", "#FF6B35") => Sprite = sprite;
+
     static Color C(string hex) => (Color)ColorConverter.ConvertFromString(hex);
     static Brush Brush(string hex) => Freeze(new SolidColorBrush(C(hex)));
     static T Freeze<T>(T f) where T : System.Windows.Freezable { f.Freeze(); return f; }
@@ -42,6 +47,24 @@ public static class Skins
 {
     public static IReadOnlyList<Skin> All { get; } =
     [
+        // the first one is the default
+        new("px-astronaut", "Astronauta",     PixelArt.Astronaut),
+        new("px-cat-gray",   "Gato Cinza",    PixelArt.Cat(new(0x6A6080, 0x8A80A6, 0xF6EFE6, 0xF6EFE6, 0x6A6080, 0xF6EFE6, 0xFFE066, 0xFF5D5D))),
+        new("px-cat-orange", "Gato Laranja",  PixelArt.Cat(new(0xF29A45, 0xC96F22, 0xFFE9CF, 0xFFF3E0, 0xF29A45, 0xFFF3E0, 0xB8F07A, 0x3FA7D6))),
+        new("px-cat-black",  "Gato Preto",    PixelArt.Cat(new(0x45414F, 0x45414F, 0x45414F, 0x5A5566, 0x45414F, 0x45414F, 0x9CF05A, 0xB06CF0))),
+        new("px-cat-siamese", "Gato Siamês",  PixelArt.Cat(new(0xF2E4CC, 0xF2E4CC, 0xFBF3E4, 0x8A6650, 0x6B4A3A, 0x6B4A3A, 0x5DBBFF, 0xFF8FB5))),
+        new("px-dog",        "Vira-lata Caramelo", PixelArt.Dog),
+        new("px-capybara",   "Capivara",      PixelArt.Capybara),
+        new("px-frog",       "Sapo",          PixelArt.Frog),
+        new("px-penguin",    "Pinguim",       PixelArt.Penguin),
+        new("px-duck",       "Pato",          PixelArt.Duck),
+        new("px-dino",       "Dinossauro",    PixelArt.Dino),
+        new("px-caveman",    "Homem das Cavernas", PixelArt.Caveman),
+        new("px-robot",      "Robô",          PixelArt.Robot),
+        new("px-alien",      "ET",            PixelArt.Alien),
+        new("px-octopus",    "Polvo",         PixelArt.Octopus),
+        new("px-pineapple",  "Abacaxi",       PixelArt.Pineapple),
+
         new("classic", "Clássico", "#FFFFFF", "#D9DEE8", "#B8BFCE", "#4A4E69", "#2B2D42", "#1B2A4A", "#3A506B", "#FF6B35"),
         new("mars",    "Marte",    "#FFC6A5", "#E07A4F", "#A9503A", "#4A2A22", "#3A1E1A", "#3A1410", "#7A3A20", "#FFD23F", "#FFE6C7"),
         new("noir",    "Lunar Noir", "#5A5F70", "#2E313D", "#1E2029", "#C9A227", "#0E0F14", "#2E2406", "#7A6014", "#C9A227", "#FFE9A8"),

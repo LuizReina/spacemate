@@ -1,6 +1,6 @@
 # SpaceMate
 
-Um mascote de desktop para Windows que mostra, em tempo real, o estado de cada sessão do [Claude Code](https://claude.com/claude-code). Cada sessão aberta ganha um astronauta animado num canto da tela, sempre visível por cima das outras janelas.
+Um mascote de desktop para Windows que mostra, em tempo real, o estado de cada sessão do [Claude Code](https://claude.com/claude-code). Cada sessão aberta ganha um mascote animado num canto da tela, sempre visível por cima das outras janelas.
 
 ## Estados
 
@@ -29,7 +29,7 @@ Tudo .NET/Windows nativo, sem pacotes NuGet de terceiros.
 - **Servidor HTTP local** (`HookServer.cs`): `TcpListener` em `127.0.0.1:47821`, JSON via `System.Text.Json`.
 - **Integração com o Claude Code** (`HooksInstaller.cs`): hooks do tipo `http` em `~/.claude/settings.json`.
 - **Estados** (`Session.cs`): máquina de estados que mapeia os eventos dos hooks.
-- **Desenho e animação** (`Astronaut.cs`): astronauta vetorial desenhado em código, sem imagens.
+- **Desenho e animação** (`PixelArt.cs`, `Astronaut.cs`): personagens em pixel art e astronauta vetorial, todos desenhados em código, sem imagens.
 - **Sons** (`Sounds.cs`): `System.Media` com os `.wav` padrão do Windows.
 - **Win32 via P/Invoke** (`ProcessTools.cs`): `iphlpapi.dll` (dono da conexão TCP → PID do `claude`), `kernel32.dll` (árvore de processos → terminal ou VS Code) e `user32.dll` + `System.Windows.Automation` (achar e focar a janela).
 
@@ -62,6 +62,7 @@ dotnet publish src/spacemate -c Release -o "$env:LOCALAPPDATA\SpaceMate\app"
 
 ## Interação
 
+- **Engrenagem:** escolhe o personagem (astronauta, gatos, capivara, homem das cavernas e outros).
 - **Arrastar:** move o grupo de mascotes.
 - **Clique no mascote:** traz a sessão para frente.
 - **Clique direito no mascote:** abrir sessão ou dispensar o mascote.

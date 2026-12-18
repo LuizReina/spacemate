@@ -28,14 +28,14 @@
 
     <Grid>
         <!-- placeholder when there are no sessions -->
-        <StackPanel x:Name="Empty" Margin="4">
+        <StackPanel x:Name="Empty" Margin="4,28,4,4">
             <local:Astronaut/>
             <Border Style="{StaticResource Label}">
                 <TextBlock Text="SpaceMate" Foreground="White" FontSize="14" FontWeight="SemiBold"/>
             </Border>
         </StackPanel>
 
-        <ItemsControl x:Name="List">
+        <ItemsControl x:Name="List" Margin="0,24,0,0">
             <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate>
                     <StackPanel Orientation="Horizontal"/>
@@ -72,8 +72,8 @@
             </ItemsControl.ItemTemplate>
         </ItemsControl>
 
-        <!-- settings gear -->
-        <Border x:Name="Gear" Width="24" Height="24" CornerRadius="12" Margin="4"
+        <!-- settings gear, in the strip above the mascots so it never covers them -->
+        <Border x:Name="Gear" Width="24" Height="24" CornerRadius="12" Margin="4,0"
                 HorizontalAlignment="Left" VerticalAlignment="Top" Background="#CC1B2A4A"
                 Cursor="Hand" ToolTip="Skins" PreviewMouseLeftButtonDown="Gear_MouseDown">
             <TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="14" Foreground="White"
