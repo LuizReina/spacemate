@@ -4,7 +4,7 @@ using System.Text.Json.Nodes;
 
 namespace SpaceMate;
 
-/// <summary>Adds/removes SpaceMate's `http` hooks in ~/.claude/settings.json, keeping every other hook.</summary>
+/// <summary>Adds/removes SpaceMate's `http` hooks in Claude Code's user settings.json, keeping every other hook.</summary>
 static class HooksInstaller
 {
     static readonly string[] Events =
@@ -13,12 +13,27 @@ static class HooksInstaller
         "PermissionRequest", "Notification", "Stop", "StopFailure", "Interrupt",
     ];
 
-    static string SettingsPath => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".claude", "settings.json");
+    public static string SettingsPath => Path.Combine(
+        Environment.GetEnvironmentVariable("CLAUDE_CONFIG_DIR") is { Length: > 0 } dir ? dir
+            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".claude"),
+        "settings.json");
     static string Url(int port) => $"http://127.0.0.1:{port}/hook";
     const string Marker = "/hook";
 
     public static string Install(int port) => Rewrite(port, add: true);
     public static string Uninstall(int port) => Rewrite(port, add: false);
+
+    /// <summary>True when every event we listen to has our hook.</summary>
+    public static bool IsInstalled(int port)
+    {
+        try
+        {
+            var hooks = JsonNode.Parse(File.ReadAllText(SettingsPath))?["hooks"];
+            return Events.All(ev => hooks?[ev] is JsonArray groups && groups.Any(g =>
+                g?["hooks"] is JsonArray hs && hs.Any(h => h?["url"]?.ToString() == Url(port))));
+        }
+        catch { return false; } // missing or unreadable settings: offer to connect
+    }
 
     static string Rewrite(int port, bool add)
     {
@@ -49,6 +64,7 @@ static class HooksInstaller
             }
 
         if (hooks.Count == 0) root.Remove("hooks");
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         File.WriteAllText(path, root.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
         return path;
 

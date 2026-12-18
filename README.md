@@ -52,7 +52,7 @@ dotnet run --project src/spacemate -- --install-hooks
 dotnet run --project src/spacemate -- --uninstall-hooks
 ```
 
-Os hooks também podem ser instalados ou removidos pelo menu de clique direito no mascote. A instalação preserva todos os outros hooks do seu `settings.json`.
+Na primeira abertura, o app pede permissão para instalar os hooks; sem eles, o SpaceMate não funciona. Também dá para conectar ou desconectar pelo menu de clique direito no mascote. Se `CLAUDE_CONFIG_DIR` estiver definida, o `settings.json` dessa pasta é usado. A instalação preserva todos os outros hooks do seu `settings.json`.
 
 Para ter o app sempre disponível, publique-o e coloque um atalho em `shell:startup`:
 
@@ -62,11 +62,9 @@ dotnet publish src/spacemate -c Release -o "$env:LOCALAPPDATA\SpaceMate\app"
 
 ## Interação
 
-- **Engrenagem:** escolhe o personagem (astronauta, gatos, capivara, homem das cavernas e outros).
 - **Arrastar:** move o grupo de mascotes.
 - **Clique no mascote:** traz a sessão para frente.
-- **Clique direito no mascote:** abrir sessão ou dispensar o mascote.
-- **Clique direito fora dos mascotes:** instalar/remover hooks ou sair.
+- **Clique direito no mascote:** abrir sessão, dispensar o mascote, trocar de skin (astronauta, gatos, capivara, homem das cavernas e outros), conectar/desconectar do Claude Code ou sair.
 
 ## Licença
 

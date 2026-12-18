@@ -50,19 +50,12 @@ public partial class MainWindow : Window
         if (((FrameworkElement)sender).DataContext is Session s) _sessions.Remove(s);
     }
 
-    void Gear_MouseDown(object sender, MouseButtonEventArgs e)
-    {
-        e.Handled = true; // don't start a window drag
-        SkinPicker.Open(this);
-    }
-
     void Skins_Click(object sender, RoutedEventArgs e) => SkinPicker.Open(this);
 
-    void InstallHooks_Click(object sender, RoutedEventArgs e) =>
-        MessageBox.Show($"Hooks instalados em:\n{HooksInstaller.Install(App.Port)}\n\n(backup salvo ao lado)", "SpaceMate");
+    void Connect_Click(object sender, RoutedEventArgs e) => ConnectWindow.Open(this);
 
-    void UninstallHooks_Click(object sender, RoutedEventArgs e) =>
-        MessageBox.Show($"Hooks removidos de:\n{HooksInstaller.Uninstall(App.Port)}", "SpaceMate");
+    void Disconnect_Click(object sender, RoutedEventArgs e) =>
+        MessageBox.Show($"Hooks removidos de:\n{HooksInstaller.Uninstall(App.Port)}\n\nO SpaceMate só volta a funcionar quando você conectar de novo.", "SpaceMate");
 
     void Exit_Click(object sender, RoutedEventArgs e) => Close();
 }

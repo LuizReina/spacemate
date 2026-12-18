@@ -10,8 +10,8 @@
         <ContextMenu>
             <MenuItem Header="Skins..." Click="Skins_Click"/>
             <Separator/>
-            <MenuItem Header="Instalar hooks no Claude Code" Click="InstallHooks_Click"/>
-            <MenuItem Header="Remover hooks do Claude Code" Click="UninstallHooks_Click"/>
+            <MenuItem Header="Conectar ao Claude Code..." Click="Connect_Click"/>
+            <MenuItem Header="Desconectar do Claude Code" Click="Disconnect_Click"/>
             <Separator/>
             <MenuItem Header="Sair" Click="Exit_Click"/>
         </ContextMenu>
@@ -28,14 +28,14 @@
 
     <Grid>
         <!-- placeholder when there are no sessions -->
-        <StackPanel x:Name="Empty" Margin="4,28,4,4">
+        <StackPanel x:Name="Empty" Margin="4">
             <local:Astronaut/>
             <Border Style="{StaticResource Label}">
                 <TextBlock Text="SpaceMate" Foreground="White" FontSize="14" FontWeight="SemiBold"/>
             </Border>
         </StackPanel>
 
-        <ItemsControl x:Name="List" Margin="0,24,0,0">
+        <ItemsControl x:Name="List">
             <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate>
                     <StackPanel Orientation="Horizontal"/>
@@ -49,6 +49,13 @@
                             <ContextMenu>
                                 <MenuItem Header="Abrir sessão" Click="Focus_Click"/>
                                 <MenuItem Header="Dispensar" Click="Dismiss_Click"/>
+                                <Separator/>
+                                <MenuItem Header="Skins..." Click="Skins_Click"/>
+                                <Separator/>
+                                <MenuItem Header="Conectar ao Claude Code..." Click="Connect_Click"/>
+                                <MenuItem Header="Desconectar do Claude Code" Click="Disconnect_Click"/>
+                                <Separator/>
+                                <MenuItem Header="Sair" Click="Exit_Click"/>
                             </ContextMenu>
                         </StackPanel.ContextMenu>
                         <local:Astronaut/>
@@ -71,13 +78,5 @@
                 </DataTemplate>
             </ItemsControl.ItemTemplate>
         </ItemsControl>
-
-        <!-- settings gear, in the strip above the mascots so it never covers them -->
-        <Border x:Name="Gear" Width="24" Height="24" CornerRadius="12" Margin="4,0"
-                HorizontalAlignment="Left" VerticalAlignment="Top" Background="#CC1B2A4A"
-                Cursor="Hand" ToolTip="Skins" PreviewMouseLeftButtonDown="Gear_MouseDown">
-            <TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="14" Foreground="White"
-                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
-        </Border>
     </Grid>
 </Window>

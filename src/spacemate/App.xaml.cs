@@ -38,6 +38,7 @@ public partial class App : Application
 
         MainWindow = new MainWindow(Sessions);
         MainWindow.Show();
+        if (!HooksInstaller.IsInstalled(Port)) ConnectWindow.Open(MainWindow);
     }
 
     void OnHook(JsonObject ev, int? pid)
